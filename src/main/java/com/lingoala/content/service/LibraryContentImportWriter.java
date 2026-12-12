@@ -3,6 +3,7 @@ package com.lingoala.content.service;
 import com.lingoala.content.domain.LibraryContent;
 import com.lingoala.content.domain.LibraryContentPart;
 import com.lingoala.content.exception.ResourceNotFoundException;
+import com.lingoala.content.repository.LibraryContentPartRepository;
 import com.lingoala.content.repository.LibraryContentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import java.util.List;
 class LibraryContentImportWriter {
 
     private final LibraryContentRepository libraryContentRepository;
+    private final LibraryContentPartRepository libraryContentPartRepository;
 
     LibraryContent importContent(LibraryContent input) {
         var parts = input.getParts();
@@ -22,12 +24,13 @@ class LibraryContentImportWriter {
         if (input.getId() == null) {
             content = input;
             content.setParts(new ArrayList<>());
+            content = libraryContentRepository.save(content);
         } else {
             content = libraryContentRepository.findById(input.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("LibraryContent not found"));
         }
         appendParts(content, parts);
-        return input.getId() == null ? libraryContentRepository.save(content) : content;
+        return content;
     }
 
     void appendParts(LibraryContent parent, List<LibraryContentPart> parts) {
@@ -42,7 +45,8 @@ class LibraryContentImportWriter {
             part.setId(null);
             part.setParent(parent);
             part.setChild(child);
-            parent.getParts().add(part);
+            // Assign an ID before adding: transient parts compare equal by their null IDs.
+            parent.getParts().add(libraryContentPartRepository.save(part));
         }
     }
 }
