@@ -13,6 +13,7 @@ import java.util.List;
 public class LibraryDto {
 
     private Long id;
+    private AccountDto account;
     private LanguageCode language;
     private List<LibraryEntryDto> entries;
 }

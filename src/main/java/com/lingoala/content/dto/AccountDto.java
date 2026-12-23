@@ -16,6 +16,7 @@ import java.util.UUID;
 @Setter
 public class AccountDto {
 
+    private Long id;
     private UUID userId;
     @Builder.Default
     private AccessLevel accessLevel = AccessLevel.FREE;

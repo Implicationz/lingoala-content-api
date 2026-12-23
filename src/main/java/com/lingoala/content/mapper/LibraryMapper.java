@@ -12,10 +12,14 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))
+@Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true), uses = AccountMapper.class)
 public interface LibraryMapper {
     LibraryDto toDto(Library library);
     Library toEntity(LibraryDto libraryDto);
+
+    @Mapping(target = "entries", ignore = true)
+    @Mapping(target = "account", ignore = true)
+    void updateEntityFromDto(LibraryDto libraryDto, @MappingTarget Library library);
 
     @Mapping(target = "library", ignore = true)
     LibraryEntryDto toDto(LibraryEntry libraryEntry);
@@ -26,9 +30,6 @@ public interface LibraryMapper {
     LibraryContentDto toDto(LibraryContent libraryContent);
     @Mapping(target = "parts", ignore = true)
     LibraryContent toEntity(LibraryContentDto libraryContentDto);
-
-    @Mapping(target = "entries", ignore = true)
-    void updateEntityFromDto(LibraryDto libraryDto, @MappingTarget Library library);
 
     @Mapping(target = "library", ignore = true)
     void updateEntityFromDto(LibraryEntryDto libraryEntryDto, @MappingTarget LibraryEntry libraryEntry);

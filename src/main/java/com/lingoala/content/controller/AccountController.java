@@ -1,7 +1,6 @@
 package com.lingoala.content.controller;
 
 import com.lingoala.content.dto.AccountDto;
-import com.lingoala.content.dto.AccountRegistrationDto;
 import com.lingoala.content.service.AccountService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -22,12 +21,9 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountDto> create(@RequestBody @Valid AccountDto account) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(accountService.create(account));
-    }
-
-    @PostMapping("/registration")
-    public ResponseEntity<AccountDto> register(@RequestBody @Valid AccountRegistrationDto account) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(accountService.register(account));
+        var result = accountService.findOrCreate(account);
+        var status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(result.value());
     }
 
     @GetMapping("/{id}")

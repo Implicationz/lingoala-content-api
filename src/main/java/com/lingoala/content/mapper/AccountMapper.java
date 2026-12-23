@@ -5,6 +5,7 @@ import com.lingoala.content.domain.Account;
 import com.lingoala.content.dto.AccountDto;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))

@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface LibraryRepository extends JpaRepository<Library, Long> {
     Optional<Library> findByLanguage(LanguageCode language);
+    Optional<Library> findByAccountIdAndLanguage(Long accountId, LanguageCode language);
 }

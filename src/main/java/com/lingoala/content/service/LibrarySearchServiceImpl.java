@@ -58,7 +58,7 @@ public class LibrarySearchServiceImpl implements LibrarySearchService {
                 .orElseThrow(() -> new IllegalArgumentException("Library not found with id: " + librarySearch.getLibrary().getId()));
         var found = search(librarySearch);
         var references = found.stream().map(e -> e.getContent().getId().toString()).toList();
-        var goals = gamificationClient.getLibraryContentGoals(library.getLanguage(), references);
+        var goals = fetchGoals(library.getLanguage(), references);
         var hits = toHits(found, goals);
         var savedLibrarySearch = LibrarySearch.builder()
                 .subject(librarySearch.getSubject())
@@ -67,6 +67,15 @@ public class LibrarySearchServiceImpl implements LibrarySearchService {
                 .build();
         log.info("LibrarySearch created with.");
         return librarySearchMapper.toDto(savedLibrarySearch);
+    }
+
+    protected List<GoalDto> fetchGoals(LanguageCode language, List<String> references) {
+        try {
+            return gamificationClient.getLibraryContentGoals(language, references);
+        } catch (RuntimeException e) {
+            log.warn("Gamification service unavailable, returning search without goals", e);
+            return List.of();
+        }
     }
 
     protected List<LibraryEntry> search(LibrarySearch search) {

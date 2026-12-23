@@ -3,7 +3,6 @@ package com.lingoala.content.service;
 
 import com.lingoala.content.domain.Account;
 import com.lingoala.content.dto.AccountDto;
-import com.lingoala.content.dto.AccountRegistrationDto;
 import com.lingoala.content.exception.ResourceNotFoundException;
 import com.lingoala.content.mapper.AccountMapper;
 import com.lingoala.content.repository.AccountRepository;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,11 +25,24 @@ public class AccountServiceImpl implements AccountService {
     private final AccountMapper accountMapper;
 
     @Override
+    public Optional<AccountDto> findUnique(AccountDto accountDto) {
+        return accountRepository.findByUserId(userService.getCurrentUserId())
+                .map(accountMapper::toDto);
+    }
+
+    @Override
     public AccountDto create(AccountDto accountDto) {
-        var account = accountMapper.toEntity(accountDto);
-        var savedAccount = accountRepository.save(account);
+        return accountMapper.toDto(createCurrent());
+    }
+
+    @Override
+    public Account createCurrent() {
+        var userId = userService.getCurrentUserId();
+        var savedAccount = accountRepository.save(Account.builder()
+                .userId(userId)
+                .build());
         log.info("Account created with id: {}", savedAccount.getId());
-        return accountMapper.toDto(savedAccount);
+        return savedAccount;
     }
 
     @Override
@@ -64,25 +77,6 @@ public class AccountServiceImpl implements AccountService {
     public void delete(Long id) {
         accountRepository.deleteById(id);
         log.info("Account deleted with id: {}", id);
-    }
-
-    @Override
-    public AccountDto register(AccountRegistrationDto accountRegistration) {
-        var userId = userService.getCurrentUserId();
-        var registeredAccount = accountRepository
-                .findByUserId(userId)
-                .orElseGet(() -> {
-                    var account = Account.builder()
-                                .userId(userId)
-                                .name(accountRegistration.getName())
-                                .accessLevel(accountRegistration.getAccessLevel())
-                                .build();
-                    var savedAccount = accountRepository.save(account);
-                    log.info("Account registered with id: {}", savedAccount.getId());
-                    return savedAccount;
-                });
-
-        return this.accountMapper.toDto(registeredAccount);
     }
 
     @Override

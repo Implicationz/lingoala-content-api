@@ -21,7 +21,9 @@ public class LibraryController {
 
     @PostMapping
     public ResponseEntity<LibraryDto> create(@RequestBody @Valid LibraryDto library) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(libraryService.create(library));
+        var result = libraryService.findOrCreate(library);
+        var status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(result.value());
     }
 
     @GetMapping("/{id}")

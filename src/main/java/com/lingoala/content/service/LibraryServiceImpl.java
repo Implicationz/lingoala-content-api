@@ -4,7 +4,6 @@ package com.lingoala.content.service;
 import com.lingoala.content.domain.LibraryEntry;
 import com.lingoala.content.dto.LibraryDto;
 import com.lingoala.content.dto.LibraryEntryDto;
-import com.lingoala.content.dto.LibraryRegistrationDto;
 import com.lingoala.content.exception.ResourceNotFoundException;
 import com.lingoala.content.mapper.LibraryMapper;
 import com.lingoala.content.repository.LibraryRepository;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,11 +23,20 @@ import java.util.List;
 public class LibraryServiceImpl implements LibraryService {
 
     private final LibraryRepository libraryRepository;
+    private final AccountService accountService;
     private final LibraryMapper libraryMapper;
+
+    @Override
+    public Optional<LibraryDto> findUnique(LibraryDto libraryDto) {
+        return libraryRepository
+                .findByAccountIdAndLanguage(accountService.readCurrent().getId(), libraryDto.getLanguage())
+                .map(libraryMapper::toDto);
+    }
 
     @Override
     public LibraryDto create(LibraryDto libraryDto) {
         var library = libraryMapper.toEntity(libraryDto);
+        library.setAccount(accountService.readCurrent());
         var savedLibrary = libraryRepository.save(library);
         log.info("Library created with id: {}", savedLibrary.getId());
         return libraryMapper.toDto(savedLibrary);
@@ -72,21 +81,5 @@ public class LibraryServiceImpl implements LibraryService {
     public void delete(Long id) {
         libraryRepository.deleteById(id);
         log.info("Library deleted with id: {}", id);
-    }
-
-    @Override
-    public LibraryRegistrationDto register(LibraryRegistrationDto libraryRegistration) {
-        var library = this.libraryMapper.toEntity(libraryRegistration.getLibrary());
-        var registeredLibrary = libraryRepository
-                .findByLanguage(library.getLanguage())
-                .orElseGet(() -> {
-                    var newLibrary = libraryRepository.save(library);
-                    log.info("Library created with id: {}", newLibrary.getId());
-                    return newLibrary;
-                });
-        return LibraryRegistrationDto
-                .builder()
-                .library(this.libraryMapper.toDto(registeredLibrary))
-                .build();
     }
 }
