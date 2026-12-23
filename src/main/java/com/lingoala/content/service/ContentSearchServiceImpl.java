@@ -4,6 +4,7 @@ import com.lingoala.content.client.GamificationClient;
 import com.lingoala.content.domain.ContentSearch;
 import com.lingoala.content.domain.ContentSearchHit;
 import com.lingoala.content.domain.ContentSearchSort;
+import com.lingoala.content.domain.LanguageCode;
 import com.lingoala.content.domain.LibraryContent;
 import com.lingoala.content.dto.ContentSearchDto;
 import com.lingoala.content.mapper.ContentSearchMapper;
@@ -54,7 +55,7 @@ public class ContentSearchServiceImpl implements ContentSearchService {
         var contentSearch = contentSearchMapper.toEntity(contentSearchDto);
         var found = search(contentSearch);
         var references = found.stream().map(e -> e.getId().toString()).toList();
-        var goals = gamificationClient.getLibraryContentGoals(contentSearch.getLanguage(), references);
+        var goals = fetchGoals(contentSearch.getLanguage(), references);
         var hits = toHits(found, goals);
         var savedContentSearch = ContentSearch.builder()
                 .language(contentSearch.getLanguage())
@@ -64,6 +65,15 @@ public class ContentSearchServiceImpl implements ContentSearchService {
                 .build();
         log.info("ContentSearch created with.");
         return contentSearchMapper.toDto(savedContentSearch);
+    }
+
+    protected List<GoalDto> fetchGoals(LanguageCode language, List<String> references) {
+        try {
+            return gamificationClient.getLibraryContentGoals(language, references);
+        } catch (RuntimeException e) {
+            log.warn("Gamification service unavailable, returning search without goals", e);
+            return List.of();
+        }
     }
 
     protected List<LibraryContent> search(ContentSearch search) {
