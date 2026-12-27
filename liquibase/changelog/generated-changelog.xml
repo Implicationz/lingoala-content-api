@@ -1,0 +1,350 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Lutz (generated)" id="1760312880994-1">
+        <createTable tableName="library_content">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="library_content_pkey"/>
+            </column>
+            <column name="difficulty" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estimated_duration" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image" type="VARCHAR(255)"/>
+            <column name="language" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(255)"/>
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="title_transcription" type="VARCHAR(255)"/>
+            <column name="title_translation" type="VARCHAR(255)"/>
+            <column name="visibility" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="material_id" type="BIGINT"/>
+            <column name="subject_id" type="BIGINT"/>
+            <column name="topic_id" type="BIGINT"/>
+            <column name="type_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-2">
+        <createTable tableName="library_material">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="library_material_pkey"/>
+            </column>
+            <column name="artifact" type="VARCHAR(255)"/>
+            <column name="goal" type="VARCHAR(255)"/>
+            <column name="question_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quiz" type="VARCHAR(255)"/>
+            <column name="summary" type="VARCHAR(255)"/>
+            <column name="type" type="VARCHAR(255)"/>
+            <column name="word_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-3">
+        <createTable tableName="summary">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="summary_pkey"/>
+            </column>
+            <column name="language" type="VARCHAR(255)"/>
+            <column name="reference" type="VARCHAR(255)"/>
+            <column name="text" type="TEXT"/>
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="transliteration" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-4">
+        <createTable tableName="topic">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="topic_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subject_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-5">
+        <createTable tableName="subject">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="subject_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-6">
+        <addUniqueConstraint columnNames="material_id" constraintName="ukrtlh8tmfrevpx81bld55xxxh6" tableName="library_content"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-7">
+        <addUniqueConstraint columnNames="reference" constraintName="ukejrbde6c2uu4bp3usddla5l04" tableName="summary"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-8">
+        <addUniqueConstraint columnNames="name" constraintName="ukmbunn9erv8nmf5lk1r2nu0nex" tableName="topic"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-9">
+        <addUniqueConstraint columnNames="name" constraintName="ukp1jgir6qcpmqnxt4a8105wsot" tableName="subject"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-10">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="content_type_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-11">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="library_content_part_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-12">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="library_content_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-13">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="library_entry_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-14">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="library_material_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-15">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="library_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-16">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="subject_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-17">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="summary_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-18">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="summary_translation_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-19">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="topic_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-20">
+        <createTable tableName="content_type">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="content_type_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-21">
+        <createTable tableName="library">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="library_pkey"/>
+            </column>
+            <column name="language" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-22">
+        <createTable tableName="library_content_part">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="library_content_part_pkey"/>
+            </column>
+            <column name="position" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="child_id" type="BIGINT"/>
+            <column name="parent_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-23">
+        <createTable tableName="library_entry">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="library_entry_pkey"/>
+            </column>
+            <column name="content_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="library_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-24">
+        <createTable tableName="summary_translation">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="summary_translation_pkey"/>
+            </column>
+            <column name="language" type="VARCHAR(255)"/>
+            <column name="text" type="TEXT"/>
+            <column name="summary_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-25">
+        <addForeignKeyConstraint baseColumnNames="topic_id" baseTableName="library_content" constraintName="fk2p8k26mdegvd40gku7dwaisqp" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="topic" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-26">
+        <addForeignKeyConstraint baseColumnNames="child_id" baseTableName="library_content_part" constraintName="fk2rchddvxlmbj4vqnv4hw5ce54" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library_content" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-27">
+        <addForeignKeyConstraint baseColumnNames="summary_id" baseTableName="summary_translation" constraintName="fk4p7i8uhcuw52mvtq7qwvseuq6" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="summary" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-28">
+        <addForeignKeyConstraint baseColumnNames="subject_id" baseTableName="topic" constraintName="fka36s3q1p2kfgtp51ydh0tx4cc" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="subject" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-29">
+        <addForeignKeyConstraint baseColumnNames="parent_id" baseTableName="library_content_part" constraintName="fka7mc5r37pu8t73uswg18swpil" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library_content" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-30">
+        <addForeignKeyConstraint baseColumnNames="content_id" baseTableName="library_entry" constraintName="fkahkqisqje2y35d05fxxrvc1iw" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library_content" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-31">
+        <addForeignKeyConstraint baseColumnNames="subject_id" baseTableName="library_content" constraintName="fkcnwjktlju2doqi2nnhervptv2" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="subject" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-32">
+        <addForeignKeyConstraint baseColumnNames="library_id" baseTableName="library_entry" constraintName="fkfkjs1app03ipodasdcrbym88j" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-33">
+        <addForeignKeyConstraint baseColumnNames="material_id" baseTableName="library_content" constraintName="fkpio8gs7chh2hye4tvgv2kna72" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library_material" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1760312880994-34">
+        <addForeignKeyConstraint baseColumnNames="type_id" baseTableName="library_content" constraintName="fkqk2owcmtaxt8tscmqbs8n8k8r" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="content_type" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1761087759763-1">
+        <addColumn tableName="library_entry">
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1761087759763-2">
+        <addColumn tableName="library_entry">
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1761087759763-3">
+        <addColumn tableName="library_content">
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1761087759763-4">
+        <addColumn tableName="library_content">
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1761087759763-5">
+        <addColumn tableName="library_content">
+            <column name="random_seed" type="FLOAT8"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762046454061-1">
+        <modifyDataType columnName="owner_id" newDataType="uuid" tableName="library_content"/>
+    </changeSet>
+    <changeSet id="1762327844089-1" author="Lutz (generated)">
+        <dropColumn tableName="library_content" columnName="owner_id"/>
+        <addColumn tableName="library_content">
+            <column name="owner_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762327844089-2">
+        <createTable tableName="account">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="account_pkey"/>
+            </column>
+            <column name="access_level" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762327844089-3">
+        <addUniqueConstraint columnNames="user_id" constraintName="ukh6dr47em6vg85yuwt4e2roca4" tableName="account"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762327844089-4">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="account_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762327844089-5">
+        <addColumn tableName="library_content">
+            <column name="published_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1762327844089-6">
+        <addForeignKeyConstraint baseColumnNames="owner_id" baseTableName="library_content" constraintName="fkc67pmw7xumk8cmy9jixjajbmt" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="account" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1769887894811-1">
+        <addColumn tableName="library_content">
+            <column name="description" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-1">
+        <createTable tableName="content_history_entry">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="content_history_entry_pkey"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="history_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-2">
+        <createTable tableName="content_history">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="content_history_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-7">
+        <addColumn tableName="library">
+            <column name="account_id" type="BIGINT">
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-3">
+        <addUniqueConstraint columnNames="account_id, language" constraintName="ukr25ks6aq75ak0tq9pdxu9d94a" tableName="library"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-4">
+        <addUniqueConstraint columnNames="account_id, name" constraintName="ukspurtirrk13fo9ns69ffbrkgp" tableName="content_history"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-5">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="content_history_entry_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-6">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="content_history_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-8">
+        <addForeignKeyConstraint baseColumnNames="content_id" baseTableName="content_history_entry" constraintName="fk316vry0jni0msowr27c0n0ykd" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="library_content" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-9">
+        <addForeignKeyConstraint baseColumnNames="history_id" baseTableName="content_history_entry" constraintName="fk4gulx5cd88c6qubv8vji4991s" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="content_history" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-10">
+        <addForeignKeyConstraint baseColumnNames="account_id" baseTableName="content_history" constraintName="fk9js63pw82dbvi9fi4pp21x2n" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="account" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798048778792-11">
+        <addForeignKeyConstraint baseColumnNames="account_id" baseTableName="library" constraintName="fkm10r6f16asvyvgbpj93pv8mat" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="account" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798049164841-1">
+        <addNotNullConstraint columnDataType="bigint" columnName="account_id" tableName="library" validate="true"/>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798389957798-1">
+        <addColumn tableName="library_material">
+            <column name="deck" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Lutz (generated)" id="1798389957798-2">
+        <dropColumn columnName="quiz" tableName="library_material"/>
+    </changeSet>
+</databaseChangeLog>

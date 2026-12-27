@@ -1,5 +1,6 @@
 package com.lingoala.content.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -15,8 +16,8 @@ public class LibraryMaterial extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private MaterialType type = MaterialType.TEXT;
-    
-    private String quiz;
+
+    private String deck;
     
     private String summary;
 

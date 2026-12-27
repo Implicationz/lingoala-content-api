@@ -13,7 +13,7 @@ public class LibraryMaterialDto {
     private Long id;
     private MaterialType type = MaterialType.TEXT;
     
-    private String quiz;
+    private String deck;
     
     private String summary;
 
