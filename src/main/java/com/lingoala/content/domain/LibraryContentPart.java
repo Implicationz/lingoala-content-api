@@ -20,4 +20,8 @@ public class LibraryContentPart extends BaseEntity {
     @ManyToOne
     private LibraryContent child;
 
+    public boolean isOwnedBy(Account viewer) {
+        return parent != null && parent.isOwnedBy(viewer);
+    }
+
 }

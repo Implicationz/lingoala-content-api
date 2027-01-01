@@ -31,4 +31,8 @@ public class Library extends BaseEntity {
     @BatchSize(size = 30)
     @OneToMany(mappedBy = "library", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LibraryEntry> entries;
+
+    public boolean isOwnedBy(Account viewer) {
+        return viewer != null && account != null && viewer.getId() != null && viewer.getId().equals(account.getId());
+    }
 }

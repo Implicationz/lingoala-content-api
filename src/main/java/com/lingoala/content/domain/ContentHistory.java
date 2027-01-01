@@ -25,6 +25,10 @@ public class ContentHistory extends BaseEntity {
     @OneToMany(mappedBy = "history", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ContentHistoryEntry> entries = new ArrayList<>();
 
+    public boolean isOwnedBy(Account viewer) {
+        return viewer != null && account != null && viewer.getId() != null && viewer.getId().equals(account.getId());
+    }
+
     public void linkEntries() {
         entries.forEach(entry -> entry.setHistory(this));
     }

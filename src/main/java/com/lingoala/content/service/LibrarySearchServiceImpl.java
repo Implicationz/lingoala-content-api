@@ -1,11 +1,14 @@
 package com.lingoala.content.service;
 
 import com.lingoala.content.client.GamificationClient;
+import com.lingoala.content.domain.Account;
 import com.lingoala.content.domain.LanguageCode;
 import com.lingoala.content.domain.LibraryEntry;
 import com.lingoala.content.domain.LibrarySearch;
 import com.lingoala.content.domain.LibrarySearchHit;
 import com.lingoala.content.dto.LibrarySearchDto;
+import com.lingoala.content.exception.ForbiddenException;
+import com.lingoala.content.exception.ResourceNotFoundException;
 import com.lingoala.content.mapper.LibrarySearchMapper;
 import com.lingoala.content.repository.LibraryEntryRepository;
 import com.lingoala.content.repository.LibraryEntrySpecifications;
@@ -31,6 +34,7 @@ public class LibrarySearchServiceImpl implements LibrarySearchService {
     private final LibraryEntryRepository libraryEntryRepository;
     private final LibrarySearchMapper librarySearchMapper;
     private final GamificationClient gamificationClient;
+    private final AccountService accountService;
 
     protected List<LibrarySearchHit> toHits(List<LibraryEntry> found, List<GoalDto> goals) {
         var goalByRef = goals.stream()
@@ -53,10 +57,14 @@ public class LibrarySearchServiceImpl implements LibrarySearchService {
 
     @Override
     public LibrarySearchDto create(LibrarySearchDto librarySearchDto) {
+        var account = accountService.readCurrent();
         var librarySearch = librarySearchMapper.toEntity(librarySearchDto);
         var library = libraryRepository.findById(librarySearch.getLibrary().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Library not found with id: " + librarySearch.getLibrary().getId()));
-        var found = search(librarySearch);
+                .orElseThrow(() -> new ResourceNotFoundException("Library not found with id: " + librarySearch.getLibrary().getId()));
+        if (!library.isOwnedBy(account)) {
+            throw new ForbiddenException("Library not owned by current account: " + library.getId());
+        }
+        var found = search(librarySearch, account);
         var references = found.stream().map(e -> e.getContent().getId().toString()).toList();
         var goals = fetchGoals(library.getLanguage(), references);
         var hits = toHits(found, goals);
@@ -78,8 +86,8 @@ public class LibrarySearchServiceImpl implements LibrarySearchService {
         }
     }
 
-    protected List<LibraryEntry> search(LibrarySearch search) {
-        Specification<LibraryEntry> spec = Specification.where(null);
+    protected List<LibraryEntry> search(LibrarySearch search, Account account) {
+        Specification<LibraryEntry> spec = Specification.where(LibraryEntrySpecifications.isOwnedBy(account));
 
         if (search.getSubject() != null) {
             spec = spec.and(LibraryEntrySpecifications.hasSubject(search.getSubject()));

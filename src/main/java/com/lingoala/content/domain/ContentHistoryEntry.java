@@ -26,6 +26,10 @@ public class ContentHistoryEntry extends BaseEntity {
     @ManyToOne(optional = false)
     private LibraryContent content;
 
+    public boolean isOwnedBy(Account viewer) {
+        return history != null && history.isOwnedBy(viewer);
+    }
+
     @PrePersist
     protected void onEntryPersist() {
         if (createdAt == null)

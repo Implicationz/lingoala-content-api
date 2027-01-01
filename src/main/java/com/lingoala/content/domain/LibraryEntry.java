@@ -18,4 +18,8 @@ public class LibraryEntry extends AuditAwareEntity {
     @ManyToOne(optional = false)
     private LibraryContent content;
 
+    public boolean isOwnedBy(Account viewer) {
+        return library != null && library.isOwnedBy(viewer);
+    }
+
 }

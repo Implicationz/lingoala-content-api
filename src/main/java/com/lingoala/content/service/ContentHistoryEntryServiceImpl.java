@@ -1,9 +1,13 @@
 package com.lingoala.content.service;
 
+import com.lingoala.content.domain.Account;
+import com.lingoala.content.domain.ContentHistoryEntry;
 import com.lingoala.content.dto.ContentHistoryEntryDto;
+import com.lingoala.content.exception.ForbiddenException;
 import com.lingoala.content.exception.ResourceNotFoundException;
 import com.lingoala.content.mapper.ContentHistoryEntryMapper;
 import com.lingoala.content.repository.ContentHistoryEntryRepository;
+import com.lingoala.content.repository.ContentHistoryEntrySpecifications;
 import com.lingoala.content.repository.ContentHistoryRepository;
 import com.lingoala.content.repository.LibraryContentRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,12 +27,24 @@ public class ContentHistoryEntryServiceImpl implements ContentHistoryEntryServic
     private final LibraryContentRepository libraryContentRepository;
     private final ContentHistoryRepository contentHistoryRepository;
     private final ContentHistoryEntryMapper contentHistoryEntryMapper;
+    private final AccountService accountService;
 
     @Override
     public ContentHistoryEntryDto create(ContentHistoryEntryDto contentHistoryEntryDto) {
+        var account = accountService.readCurrent();
         var contentHistoryEntry = contentHistoryEntryMapper.toEntity(contentHistoryEntryDto);
-        contentHistoryEntry.setContent(libraryContentRepository.getReferenceById(contentHistoryEntryDto.getContent().getId()));
-        contentHistoryEntry.setHistory(contentHistoryRepository.getReferenceById(contentHistoryEntryDto.getHistory().getId()));
+        var history = contentHistoryRepository.findById(contentHistoryEntryDto.getHistory().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("ContentHistory not found"));
+        if (!history.isOwnedBy(account)) {
+            throw new ForbiddenException("ContentHistory not owned by current account: " + history.getId());
+        }
+        var content = libraryContentRepository.findById(contentHistoryEntryDto.getContent().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("LibraryContent not found"));
+        if (!content.isViewableBy(account)) {
+            throw new ForbiddenException("LibraryContent not accessible: " + content.getId());
+        }
+        contentHistoryEntry.setHistory(history);
+        contentHistoryEntry.setContent(content);
         var savedContentHistoryEntry = contentHistoryEntryRepository.save(contentHistoryEntry);
         log.info("ContentHistoryEntry created with id: {}", savedContentHistoryEntry.getId());
         return contentHistoryEntryMapper.toDto(savedContentHistoryEntry);
@@ -37,8 +53,7 @@ public class ContentHistoryEntryServiceImpl implements ContentHistoryEntryServic
     @Override
     @Transactional(readOnly = true)
     public ContentHistoryEntryDto readById(Long id) {
-        var contentHistoryEntry = contentHistoryEntryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("ContentHistoryEntry not found"));
+        var contentHistoryEntry = requireOwned(id, accountService.readCurrent());
         log.info("ContentHistoryEntry found with id: {}", id);
         return contentHistoryEntryMapper.toDto(contentHistoryEntry);
     }
@@ -47,17 +62,23 @@ public class ContentHistoryEntryServiceImpl implements ContentHistoryEntryServic
     @Transactional(readOnly = true)
     public List<ContentHistoryEntryDto> readAll() {
         log.info("Reading all contentHistoryEntries");
-        return contentHistoryEntryRepository.findAll().stream()
+        var account = accountService.readCurrent();
+        return contentHistoryEntryRepository.findAll(ContentHistoryEntrySpecifications.isOwnedBy(account)).stream()
                 .map(contentHistoryEntryMapper::toDto)
                 .toList();
     }
 
     @Override
     public ContentHistoryEntryDto update(Long id, ContentHistoryEntryDto contentHistoryEntryDto) {
-        var existingContentHistoryEntry = contentHistoryEntryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("ContentHistoryEntry not found"));
+        var account = accountService.readCurrent();
+        var existingContentHistoryEntry = requireOwned(id, account);
         contentHistoryEntryMapper.updateEntityFromDto(contentHistoryEntryDto, existingContentHistoryEntry);
-        existingContentHistoryEntry.setContent(libraryContentRepository.getReferenceById(contentHistoryEntryDto.getContent().getId()));
+        var content = libraryContentRepository.findById(contentHistoryEntryDto.getContent().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("LibraryContent not found"));
+        if (!content.isViewableBy(account)) {
+            throw new ForbiddenException("LibraryContent not accessible: " + content.getId());
+        }
+        existingContentHistoryEntry.setContent(content);
         contentHistoryEntryRepository.flush();
         log.info("ContentHistoryEntry updated with id: {}", id);
         return contentHistoryEntryMapper.toDto(existingContentHistoryEntry);
@@ -65,7 +86,17 @@ public class ContentHistoryEntryServiceImpl implements ContentHistoryEntryServic
 
     @Override
     public void delete(Long id) {
-        contentHistoryEntryRepository.deleteById(id);
+        var existingContentHistoryEntry = requireOwned(id, accountService.readCurrent());
+        contentHistoryEntryRepository.delete(existingContentHistoryEntry);
         log.info("ContentHistoryEntry deleted with id: {}", id);
+    }
+
+    private ContentHistoryEntry requireOwned(Long id, Account account) {
+        var contentHistoryEntry = contentHistoryEntryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ContentHistoryEntry not found"));
+        if (!contentHistoryEntry.isOwnedBy(account)) {
+            throw new ForbiddenException("ContentHistoryEntry not owned by current account: " + id);
+        }
+        return contentHistoryEntry;
     }
 }

@@ -1,12 +1,15 @@
 package com.lingoala.content.service;
 
 
+import com.lingoala.content.domain.Library;
 import com.lingoala.content.domain.LibraryEntry;
 import com.lingoala.content.dto.LibraryDto;
 import com.lingoala.content.dto.LibraryEntryDto;
+import com.lingoala.content.exception.ForbiddenException;
 import com.lingoala.content.exception.ResourceNotFoundException;
 import com.lingoala.content.mapper.LibraryMapper;
 import com.lingoala.content.repository.LibraryRepository;
+import com.lingoala.content.repository.LibrarySpecifications;
 import com.lingoala.content.utility.EntitySyncUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,8 +48,7 @@ public class LibraryServiceImpl implements LibraryService {
     @Override
     @Transactional(readOnly = true)
     public LibraryDto readById(Long id) {
-        var library = libraryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Library not found"));
+        var library = requireOwned(id);
         log.info("Library found with id: {}", id);
         return libraryMapper.toDto(library);
     }
@@ -55,15 +57,14 @@ public class LibraryServiceImpl implements LibraryService {
     @Transactional(readOnly = true)
     public List<LibraryDto> readAll() {
         log.info("Reading all librarys");
-        return libraryRepository.findAll().stream()
+        return libraryRepository.findAll(LibrarySpecifications.isOwnedBy(accountService.readCurrent())).stream()
                 .map(libraryMapper::toDto)
                 .toList();
     }
 
     @Override
     public LibraryDto update(Long id, LibraryDto libraryDto) {
-        var existingLibrary = libraryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Library not found"));
+        var existingLibrary = requireOwned(id);
         libraryMapper.updateEntityFromDto(libraryDto, existingLibrary);
         EntitySyncUtils.syncChildEntities(existingLibrary.getEntries(), libraryDto.getEntries(),
                 LibraryEntry::getId,
@@ -79,7 +80,17 @@ public class LibraryServiceImpl implements LibraryService {
 
     @Override
     public void delete(Long id) {
-        libraryRepository.deleteById(id);
+        libraryRepository.delete(requireOwned(id));
         log.info("Library deleted with id: {}", id);
+    }
+
+    private Library requireOwned(Long id) {
+        var account = accountService.readCurrent();
+        var library = libraryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Library not found"));
+        if (!library.isOwnedBy(account)) {
+            throw new ForbiddenException("Library not owned by current account: " + id);
+        }
+        return library;
     }
 }

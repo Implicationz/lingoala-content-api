@@ -5,6 +5,12 @@ import org.springframework.data.jpa.domain.Specification;
 
 public class LibraryEntrySpecifications {
 
+    public static Specification<LibraryEntry> isOwnedBy(Account account) {
+        return (root, query, cb) -> account == null || account.getId() == null
+                ? cb.disjunction()
+                : cb.equal(root.get("library").get("account").get("id"), account.getId());
+    }
+
     public static Specification<LibraryEntry> hasSubject(Subject subject) {
         return (root, query, cb) -> subject == null ? null : cb.equal(root.get("content").get("subject"), subject);
     }

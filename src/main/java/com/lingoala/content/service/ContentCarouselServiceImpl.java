@@ -3,10 +3,12 @@ package com.lingoala.content.service;
 import com.lingoala.content.client.GamificationClient;
 import com.lingoala.content.domain.ContentCarousel;
 import com.lingoala.content.domain.ContentCarouselSlide;
+import com.lingoala.content.domain.LanguageCode;
 import com.lingoala.content.domain.LibraryContent;
 import com.lingoala.content.dto.ContentCarouselDto;
 import com.lingoala.content.mapper.ContentCarouselMapper;
 import com.lingoala.content.repository.LibraryContentRepository;
+import com.lingoala.content.repository.LibraryContentSpecifications;
 import com.lingoala.gamification.dto.GoalDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +29,16 @@ public class ContentCarouselServiceImpl implements ContentCarouselService {
     private final LibraryContentRepository libraryContentRepository;
     private final ContentCarouselMapper contentCarouselMapper;
     private final GamificationClient gamificationClient;
+    private final AccountService accountService;
+
+    protected List<GoalDto> fetchGoals(LanguageCode language) {
+        try {
+            return gamificationClient.getIncompleteLibraryContentGoals(language);
+        } catch (RuntimeException e) {
+            log.warn("Gamification service unavailable, returning carousel without goals", e);
+            return List.of();
+        }
+    }
 
     protected List<Long> extractReferences(List<GoalDto> goals) {
         return goals.stream()
@@ -58,11 +70,13 @@ public class ContentCarouselServiceImpl implements ContentCarouselService {
 
     @Override
     public ContentCarouselDto create(ContentCarouselDto contentCarouselDto) {
+        var account = accountService.readCurrent();
         var contentCarousel = contentCarouselMapper.toEntity(contentCarouselDto);
         var language = contentCarousel.getLanguage();
-        var goals = gamificationClient.getIncompleteLibraryContentGoals(language);
+        var goals = fetchGoals(language);
         var references = extractReferences(goals);
-        var found = libraryContentRepository.findAllById(references);
+        var found = libraryContentRepository.findAll(
+                LibraryContentSpecifications.hasIdIn(references).and(LibraryContentSpecifications.isViewableBy(account)));
         var slides = toSlides(goals, found);
 
         var savedContentCarousel = ContentCarousel.builder()

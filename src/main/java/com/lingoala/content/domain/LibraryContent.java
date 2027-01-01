@@ -1,14 +1,12 @@
 package com.lingoala.content.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -17,6 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class LibraryContent extends AuditAwareEntity {
 
     private String title;
@@ -39,9 +38,9 @@ public class LibraryContent extends AuditAwareEntity {
     @Column(nullable = false)
     private ContentDifficulty difficulty = ContentDifficulty.A1;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Visibility visibility = Visibility.PRIVATE;
+    private AccessLevel accessLevel = AccessLevel.PRIVATE;
 
     @ManyToOne
     private Account owner;
@@ -73,6 +72,16 @@ public class LibraryContent extends AuditAwareEntity {
         if (randomSeed == null)
             randomSeed = ThreadLocalRandom.current().nextDouble();
     }
+
+    public boolean isOwnedBy(Account account) {
+        return account != null && owner != null && account.getId() != null && account.getId().equals(owner.getId());
+    }
+
+    public boolean isViewableBy(Account viewer) {
+        return isOwnedBy(viewer)
+                || (viewer != null && accessLevel != null && accessLevel.isVisibleTo(viewer.getSubscriptionType()));
+    }
+
 
 
 }

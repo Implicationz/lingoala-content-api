@@ -94,7 +94,7 @@ public class ContentSearchServiceImpl implements ContentSearchService {
         }
 
         var account = accountService.readCurrent();
-        spec = spec.and(LibraryContentSpecifications.isVisible(account));
+        spec = spec.and(LibraryContentSpecifications.isViewableBy(account));
 
         return libraryContentRepository.findAll(spec);
     }

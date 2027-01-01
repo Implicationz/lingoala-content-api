@@ -21,12 +21,10 @@ public class LibraryContentImportServiceImpl implements LibraryContentImportServ
 
     @Override
     public LibraryContentImportDto create(LibraryContentImportDto libraryContentImportDto) {
+        var account = accountService.readCurrent();
         var libraryContentImport = libraryContentImportMapper.toEntity(libraryContentImportDto);
         var libraryContent = libraryContentImport.getLibraryContent();
-        if (libraryContent.getId() == null) {
-            libraryContent.setOwner(accountService.readCurrent());
-        }
-        var savedUnit = libraryContentImportWriter.importContent(libraryContent);
+        var savedUnit = libraryContentImportWriter.importContent(libraryContent, account);
         log.info("LibraryContentImport created with id: {}", savedUnit.getId());
         var savedLibraryContentImport = LibraryContentImport.builder()
                 .libraryContent(savedUnit)

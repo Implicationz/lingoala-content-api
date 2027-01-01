@@ -1,10 +1,14 @@
 package com.lingoala.content.repository;
 
 import com.lingoala.content.domain.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
-import java.util.UUID;
+import java.util.Collection;
 import java.util.concurrent.ThreadLocalRandom;
+
 
 public class LibraryContentSpecifications {
 
@@ -41,18 +45,33 @@ public class LibraryContentSpecifications {
         };
     }
 
-    public static Specification<LibraryContent> isVisible(Account account) {
-        var canViewPremium = account != null && AccessLevel.PREMIUM.equals(account.getAccessLevel());
-        return (root, query, cb) -> {
-            var free = cb.equal(root.get("visibility"), Visibility.FREE);
-            var isOwner = cb.equal(root.get("owner"), account);
+    public static Specification<LibraryContent> hasIdIn(Collection<Long> ids) {
+        return (root, query, cb) -> root.get("id").in(ids);
+    }
 
-            if(!canViewPremium) {
-                cb.or(isOwner, free);
-            }
+    public static Specification<LibraryContent> isOwnedBy(Account account) {
+        return (root, query, cb) -> ownedPredicate(root, account, cb);
+    }
 
-            var premium = cb.equal(root.get("visibility"), Visibility.PREMIUM);
-            return cb.or(isOwner, free, premium);
-        };
+    public static Specification<LibraryContent> isViewableBy(Account viewer) {
+        return (root, query, cb) -> viewablePredicate(root, viewer, cb);
+    }
+
+    public static Predicate ownedPredicate(Path<?> content, Account account, CriteriaBuilder cb) {
+        if (account == null || account.getId() == null) {
+            return cb.disjunction();
+        }
+        return cb.equal(content.get("owner").get("id"), account.getId());
+    }
+
+    public static Predicate viewablePredicate(Path<?> content, Account viewer, CriteriaBuilder cb) {
+        if (viewer == null || viewer.getId() == null) {
+            return cb.disjunction();
+        }
+        var levels = AccessLevel.visibleTo(viewer.getSubscriptionType());
+        return cb.or(
+                ownedPredicate(content, viewer, cb),
+                content.get("accessLevel").in(levels)
+        );
     }
 }

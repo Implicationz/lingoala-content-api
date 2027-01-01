@@ -2,6 +2,8 @@ package com.lingoala.content.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -20,7 +22,8 @@ public class Account extends BaseEntity {
 
     @Column(nullable = false)
     @Builder.Default
-    private AccessLevel accessLevel = AccessLevel.FREE;
+    @Enumerated(EnumType.STRING)
+    private SubscriptionType subscriptionType = SubscriptionType.FREE;
 
     private String name;
 
