@@ -13,6 +13,7 @@ import com.lingoala.content.repository.LibraryContentSpecifications;
 import com.lingoala.gamification.dto.GoalDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,8 @@ import java.util.stream.Collectors;
 @Transactional
 @Slf4j
 public class ContentSearchServiceImpl implements ContentSearchService {
+
+    private static final int SEARCH_LIMIT = 20;
 
     private final AccountService accountService;
     private final LibraryContentRepository libraryContentRepository;
@@ -96,7 +99,7 @@ public class ContentSearchServiceImpl implements ContentSearchService {
         var account = accountService.readCurrent();
         spec = spec.and(LibraryContentSpecifications.isViewableBy(account));
 
-        return libraryContentRepository.findAll(spec);
+        return libraryContentRepository.findAll(spec, PageRequest.of(0, SEARCH_LIMIT)).getContent();
     }
 
 
